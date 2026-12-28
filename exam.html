@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="nl" data-app="1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f4ee" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#171614" media="(prefers-color-scheme:dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<title>A2 Oefenexamen Inburgering</title>
+<style>
+/* Direction: a personal A2 practice exam, used on a phone. Calm, exact, a little warm.
+   World: Dutch official paper (letters, folders, exam sheets) in Delft-blue ink.
+   UI design pass adapted from unslop by Damir Sokolovsky (@heydamir), CC BY 4.0. */
+:root{
+  --page:#f7f4ee;--card:#fdfbf7;--raised:#efe9df;--line:rgba(31,27,22,.09);
+  --ink:#1f1b16;--ink2:#5e554a;--mute:#766d61;
+  --acc:#1f4fa3;--acc-ink:#1a438c;--acc-soft:#e6ecf6;
+  --pos:#2e7d4f;--pos-soft:#e5efe7;--neg:#b4372f;--neg-soft:#f6e3df;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --serif:"Iowan Old Style","Charter","Georgia",serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono",Consolas,monospace;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --nav-h:64px;--on-acc:#fff;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){:root{
+  --page:#171614;--card:#201f1c;--raised:#2c2a26;--line:rgba(240,234,224,.12);
+  --ink:#ece7de;--ink2:#bdb5a8;--mute:#9c9486;
+  --acc:#8fb0ec;--acc-ink:#a5c0f0;--acc-soft:#22304a;--on-acc:#14213a;
+  --pos:#6cc08c;--pos-soft:#1e3326;--neg:#ec8a80;--neg-soft:#402421;
+}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:16px/1.5 var(--sans);background:var(--page);color:var(--ink);-webkit-tap-highlight-color:transparent;
+  padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 24px)}
+button{font:inherit;color:inherit}
+svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+
+/* top bar */
+.bar{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  height:52px;padding:0 16px;padding-top:env(safe-area-inset-top);box-sizing:content-box;background:var(--page);border-bottom:1px solid var(--line)}
+.brand{font-size:16px;font-weight:600}
+.brand span{color:var(--mute);font-weight:400}
+#timer{font:500 15px/1 var(--mono);font-variant-numeric:tabular-nums;color:var(--acc-ink);display:none;align-items:center;gap:6px}
+#timer.over{color:var(--neg)}
+
+[hidden]{display:none!important}
+
+/* bottom tab bar on phones, top tabs on wider screens */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:3;display:grid;grid-template-columns:repeat(6,1fr);
+  height:calc(var(--nav-h) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);
+  background:var(--card);border-top:1px solid var(--line)}
+nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;background:none;
+  color:var(--mute);font-size:12px;line-height:16px;cursor:pointer;transition:color .15s var(--ease)}
+nav button[aria-current=page]{color:var(--acc)}
+@media (min-width:768px){
+  body{padding-bottom:48px}
+  nav{position:sticky;top:53px;bottom:auto;height:48px;padding:0 24px;display:flex;gap:4px;background:var(--page);border:0;border-bottom:1px solid var(--line)}
+  nav button{flex-direction:row;gap:8px;font-size:15px;padding:0 12px}
+  nav button[aria-current=page]{box-shadow:inset 0 -2px 0 var(--acc)}
+  .bar{padding:0 24px}
+}
+
+main{max-width:680px;margin:0 auto;padding:24px 16px}
+h2{font-size:28px;line-height:1.15;font-weight:500;margin:0;text-wrap:balance}
+h3{font-size:20px;line-height:1.3;font-weight:500;margin:0;text-wrap:balance}
+p{margin:0}
+.meta{color:var(--mute);font-size:14px;margin-top:8px}
+.lead{color:var(--ink2);margin-top:12px;text-wrap:pretty}
+.head{margin-bottom:32px}
+.head .row{display:flex;align-items:center;gap:12px;margin-top:16px;flex-wrap:wrap}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;
+  border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;
+  transition:background-color .15s var(--ease),border-color .15s var(--ease),transform .12s var(--ease)}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.btn.danger{background:var(--neg);border-color:var(--neg);color:var(--on-acc)}
+.link{display:inline-flex;align-items:center;gap:6px;min-height:44px;border:0;background:none;padding:0;color:var(--acc-ink);cursor:pointer;text-decoration:none}
+.btn:focus-visible,.link:focus-visible,.opt:focus-visible,nav button:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+/* one task (text + its questions) */
+.item{margin-bottom:56px}
+.tag{font:500 13px/16px var(--mono);color:var(--mute);margin-bottom:8px}
+.ctx{font-size:17px;line-height:1.45;text-wrap:pretty}
+.hint{color:var(--mute);font-size:14px;margin-top:4px}
+
+/* the moment: material shown as the paper it is in real life */
+.doc{margin:16px 0 8px;padding:20px;background:var(--card);border:1px solid var(--line);border-radius:4px;
+  box-shadow:0 1px 2px rgba(31,27,22,.05),0 8px 24px rgba(31,27,22,.05);
+  font:17px/1.6 var(--serif);white-space:pre-line;overflow-wrap:anywhere}
+.doc b{font-weight:600}
+.doc .t{display:block;font-size:19px;font-weight:600;margin-bottom:8px;white-space:normal}
+.doc.script{font-size:16px}
+
+/* questions */
+.q{display:flex;gap:12px;font-size:17px;line-height:1.45;font-weight:500;margin:24px 0 12px}
+.qn{font:500 15px/1.6 var(--mono);color:var(--acc-ink);font-variant-numeric:tabular-nums;flex:none;min-width:22px}
+.opts{display:grid;gap:8px;padding-left:34px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:12px;text-align:left;cursor:pointer;
+  background:var(--card);border:1px solid var(--line);border-radius:10px;font-size:16px;line-height:1.4;
+  transition:background-color .15s var(--ease),border-color .15s var(--ease)}
+.opt .k{display:inline-grid;place-items:center;width:28px;height:28px;flex:none;border-radius:6px;background:var(--raised);
+  font:500 13px/1 var(--mono);color:var(--ink2)}
+.opt:disabled{cursor:default;color:var(--ink2)}
+.opt.ok{background:var(--pos-soft);border-color:var(--pos);color:var(--ink)}
+.opt.ok .k{background:var(--pos);color:var(--on-acc)}
+.opt.bad{background:var(--neg-soft);border-color:var(--neg);color:var(--ink)}
+.opt.bad .k{background:var(--neg);color:var(--on-acc)}
+.expl{padding-left:34px;margin-top:8px;color:var(--ink2);font-size:15px;text-wrap:pretty}
+@media (max-width:420px){.opts,.expl{padding-left:0}}
+
+/* listening + speaking controls */
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.controls.play{display:grid;grid-template-columns:1fr auto auto}
+.controls.play .count{grid-column:1/-1}
+.btn.icon{width:44px;padding:0}
+.count{font:13px var(--mono);color:var(--mute)}
+.voice{display:grid;gap:8px;margin-bottom:32px;padding:16px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.voice.warn{color:var(--ink2);font-size:15px}
+.voice.warn b{color:var(--neg);display:flex;gap:8px;align-items:center;font-weight:500}
+.voice .row{display:flex;gap:8px;align-items:center}
+select{flex:1;min-width:0;min-height:44px;font:16px var(--sans);padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--page);color:var(--ink)}
+audio{width:100%;margin-top:12px}
+
+/* speaking frames stand in for the exam's video and photos */
+.frames{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin:16px 0}
+.frame{display:flex;flex-direction:column;gap:8px;padding:12px;min-height:112px;border-radius:8px;background:var(--raised);color:var(--ink2);font-size:15px;line-height:1.35}
+.frame:only-child{min-height:0}
+.frame .n{display:flex;align-items:center;gap:6px;font:13px var(--mono);color:var(--mute)}
+
+/* writing */
+label.f{display:block;font-size:14px;color:var(--ink2);margin:16px 0 4px}
+input[type=text],textarea{width:100%;font:16px/1.5 var(--sans);padding:12px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px}
+textarea{min-height:160px;resize:vertical;margin-top:16px}
+.tips{margin:12px 0 0;padding-left:20px;color:var(--ink2);font-size:15px}
+.tips li{margin:4px 0}
+.wc{font:13px var(--mono);color:var(--mute);margin-top:4px}
+.model{display:none}
+.model.on{display:block}
+.model .doc{border-left:3px solid var(--acc)}
+
+/* overview */
+.sections{display:grid;margin-top:32px;border-top:1px solid var(--line)}
+.srow{display:grid;grid-template-columns:24px 1fr auto;gap:12px;align-items:center;min-height:64px;padding:12px 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;cursor:pointer;color:var(--ink)}
+.srow .i{color:var(--mute)}
+.srow small{display:block;color:var(--mute);font-size:14px}
+.srow .s{font:500 15px var(--mono);font-variant-numeric:tabular-nums;color:var(--ink2)}
+.foot{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:24px}
+.sets{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;margin:-8px 0 32px;background:var(--raised);border-radius:12px}
+.sets button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:48px;border:0;border-radius:8px;background:none;color:var(--ink2);font-size:15px;line-height:1.2;cursor:pointer;transition:background-color .15s var(--ease),color .15s var(--ease)}
+.sets button small{font:12px var(--mono);color:var(--mute);font-variant-numeric:tabular-nums}
+.sets button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(31,27,22,.08)}
+.sets button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.srow small.sc{font-family:var(--mono);font-size:13px;margin-top:2px;font-variant-numeric:tabular-nums}
+.part{margin:48px 0 4px}
+.part:first-of-type{margin-top:0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="link" id="back" href="cards.html#examen" hidden>Terug</a>
+  <div class="brand">A2 oefenexamen <span>· inburgering</span></div>
+  <div id="timer" role="timer" aria-live="off"></div>
+</header>
+<nav id="nav" aria-label="Onderdelen"></nav>
+<main id="main"></main>
+
+<script src="exam-data.js"></script>
+<script>
+/* ================= helpers ================= */
+const store={get(){try{return JSON.parse(localStorage.getItem("a2score")||"{}")}catch(e){return{}}},
+  set(v){try{localStorage.setItem("a2score",JSON.stringify(v))}catch(e){}}};
+// chosen answers, so a set can be continued later: {"lezen-2":{"0-1":2}}
+const answers={get(){try{return JSON.parse(localStorage.getItem("a2ans")||"{}")}catch(e){return{}}},
+  set(v){try{localStorage.setItem("a2ans",JSON.stringify(v))}catch(e){}}};
+function record(sec,id,ok,i){const s=store.get();(s[sec]=s[sec]||{})[id]=ok;store.set(s);
+  const a=answers.get();(a[sec]=a[sec]||{})[id]=i;answers.set(a);
+  // the Delftse app keeps the last result of every question here (same device, same address)
+  try{const k="delftse:exam",r=JSON.parse(localStorage.getItem(k)||"{}");r[`${sec}|${id}`]=ok?1:0;localStorage.setItem(k,JSON.stringify(r))}catch(e){}}
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const el=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e};
+const pad=n=>String(n).padStart(2,"0");
+
+// one line-icon set, 24px grid, 1.5 stroke
+const ICONS={
+ list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+ book:'<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2zM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>',
+ ear:'<path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/>',
+ pen:'<path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+ mic:'<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/>',
+ hall:'<path d="M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2l8 5H4z"/>',
+ play:'<path d="M7 4.5v15l12-7.5z" fill="currentColor"/>',
+ stop:'<rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/>',
+ slow:'<path d="M12 14l-4-4M3.34 19a10 10 0 1 1 17.32 0"/>',
+ vol:'<path d="M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ warn:'<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0zM12 9v4M12 17h.01"/>',
+ img:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/>',
+ film:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v16M17 4v16M2 12h20"/>',
+ out:'<path d="M15 3h6v6M10 14L21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+ eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ chev:'<path d="M9 6l6 6-6 6"/>'
+};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
+const button=(cls,icon,label)=>el("button",cls,(icon?ic(icon):"")+(label?`<span>${esc(label)}</span>`:""));
+
+/* ---- voices: only native Dutch voices are ever used; with none installed nothing is read,
+   instead of the browser falling back to an English voice reading Dutch ---- */
+let voices=[];
+const MALE=/maarten|xander|frank|arnaud|colin|willem|\bmale\b/i;
+function rank(v){return (/^nl[-_]NL/i.test(v.lang)?0:10)+(/natural|online|neural/i.test(v.name)?0:/google/i.test(v.name)?1:3)}
+function loadVoices(){voices=speechSynthesis.getVoices().filter(v=>/^nl([-_]|$)/i.test(v.lang)).sort((a,b)=>rank(a)-rank(b));
+  if(voices.some(v=>/^nl[-_]NL/i.test(v.lang)))voices=voices.filter(v=>/^nl[-_]NL/i.test(v.lang)); // Flemish only when there is nothing else
+  document.querySelectorAll(".voice").forEach(fillVoiceBar)}
+if("speechSynthesis" in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+const pref=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+function pickVoice(sp){sp=sp[0];
+  const chosen=voices.find(v=>v.name===pref("a2voice"))||voices[0];
+  if(sp!=="m")return MALE.test(chosen.name)?(voices.find(v=>!MALE.test(v.name))||chosen):chosen;
+  return voices.find(v=>MALE.test(v.name)&&v.lang===chosen.lang)||voices.find(v=>MALE.test(v.name))||chosen}
+const NO_VOICE_HELP="Op dit apparaat is geen Nederlandse stem gevonden, dus er wordt niets voorgelezen. Op Android en iPhone: zet Nederlands aan bij Instellingen › Toegankelijkheid › Spraak (tekst-naar-spraak). Op Windows: open het bestand in Microsoft Edge, of voeg Nederlands met spraak toe bij Instellingen › Tijd en taal.";
+// speak [speaker,text] lines; men and women get different Dutch voices where available
+function speak(lines,rate=0.9){
+  if(!("speechSynthesis" in window))return alert("Deze browser kan niet voorlezen");
+  if(!voices.length)return alert(NO_VOICE_HELP);
+  speechSynthesis.cancel();
+  const same=pickVoice("m")===pickVoice("v");
+  lines.forEach(([sp,t])=>{const u=new SpeechSynthesisUtterance(t),v=pickVoice(sp);u.voice=v;u.lang=v.lang;u.rate=rate;
+    u.pitch=same?({m:0.85,m2:0.75,v2:1.2}[sp]??1.05):sp==="m2"?0.85:sp==="v2"?1.15:1; // keep speakers apart, more so with one voice
+    speechSynthesis.speak(u)})}
+const say=(t,r)=>speak([["v",t]],r);
+const hush=()=>{if("speechSynthesis" in window)speechSynthesis.cancel()};
+function fillVoiceBar(bar){
+  bar.innerHTML="";bar.classList.toggle("warn",!voices.length);
+  if(!voices.length){bar.innerHTML=`<b>${ic("warn")}Geen Nederlandse stem gevonden</b><p>${esc(NO_VOICE_HELP)}</p>`;return}
+  const row=el("div","row"),s=el("select");s.setAttribute("aria-label","Stem");
+  voices.forEach(v=>{const o=el("option");o.value=v.name;o.textContent=`${v.name.replace(/^Microsoft |Online \(Natural\) - .*$/g,"").trim()} · ${v.lang}`;s.appendChild(o)});
+  s.value=(voices.find(v=>v.name===pref("a2voice"))||voices[0]).name;
+  s.onchange=()=>{try{localStorage.setItem("a2voice",s.value)}catch(e){}};
+  const t=button("btn","vol","Test");t.onclick=()=>speak([["v","Hallo, ik ben de vrouwenstem."],["m","En ik ben de mannenstem."]]);
+  row.append(s,t);bar.append(el("div","meta","Stem"),row);bar.firstChild.style.marginTop="0"}
+function voiceBar(m){const b=el("div","voice");fillVoiceBar(b);m.appendChild(b)}
+
+/* ---- multiple choice ---- */
+// fixed shuffle per question, so the right answer isn't always in the same place
+function perm(n,seed){let h=2166136261;for(const c of seed)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;
+  const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){h=(Math.imul(h,1103515245)+12345)>>>0;const j=(h>>>8)%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+function mcq(sec,id,q,num,after){
+  const box=el("div");
+  box.appendChild(el("div","q",`<span class="qn">${pad(num)}</span><span>${esc(q.q)}</span>`));
+  const opts=el("div","opts"),given=(answers.get()[sec]||{})[id];let restore=null;
+  perm(q.o.length,q.q).forEach((i,pos)=>{const b=el("button","opt",`<span class="k">${"ABCD"[pos]}</span><span>${esc(q.o[i])}</span>`);
+    b.dataset.i=i;
+    const reveal=()=>{opts.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(+x.dataset.i===q.a)x.classList.add("ok")});
+      if(i!==q.a)b.classList.add("bad");
+      if(q.e)box.appendChild(el("p","expl",esc(q.e)));if(after)after(box)};
+    b.onclick=()=>{record(sec,id,i===q.a,i);reveal()};
+    if(given===i)restore=reveal;
+    opts.appendChild(b)});
+  box.appendChild(opts);if(restore)queueMicrotask(restore);return box}
+
+/* ---- timer, shown in the top bar ---- */
+let tInt=null;
+function startTimer(min){clearInterval(tInt);let left=min*60;const t=$("#timer");t.style.display="flex";t.classList.remove("over");
+  const draw=()=>{t.innerHTML=`${ic("clock")}${pad(Math.floor(left/60))}:${pad(left%60)}`};draw();
+  tInt=setInterval(()=>{left--;draw();if(left<=0){clearInterval(tInt);t.classList.add("over");t.innerHTML=`${ic("clock")}Tijd om`}},1000)}
+function head(m,title,meta,lead,sec){
+  const h=el("div","head",`<h2>${esc(title)}</h2><p class="meta">${esc(meta)}</p>${lead?`<p class="lead">${esc(lead)}</p>`:""}`);
+  if(sec){const row=el("div","row"),b=button("btn","clock",`Start ${MINUTES[sec]} minuten`);b.onclick=()=>startTimer(MINUTES[sec]);row.appendChild(b);h.appendChild(row)}
+  m.appendChild(h)}
+/* ---- sets: same number of sets per part as the DUO practice exams ---- */
+const SETS={lezen:READING_SETS,luisteren:LISTENING_SETS,schrijven:WRITING.map(s=>s.tasks),spreken:SPEAKING_SETS,knm:KNM_SETS};
+const TOTAL={lezen:25,luisteren:25,knm:40};
+const cur={};Object.keys(SETS).forEach(k=>{const v=+pref("a2set-"+k);cur[k]=v>=0&&v<SETS[k].length?v:0});
+const skey=(sec,i)=>i?`${sec}-${i+1}`:sec; // set 1 keeps the old key so earlier scores stay
+const count=(sec,i)=>{const v=Object.values(store.get()[skey(sec,i)]||{});return v.length?`${v.filter(Boolean).length}/${TOTAL[sec]}`:"–"};
+function setPicker(m,sec){
+  const row=el("div","sets");row.setAttribute("role","tablist");row.setAttribute("aria-label","Kies een set");
+  SETS[sec].forEach((_,i)=>{const b=el("button",null,`Set ${i+1}${TOTAL[sec]?`<small>${count(sec,i)}</small>`:""}`);
+    b.setAttribute("role","tab");b.setAttribute("aria-selected",i===cur[sec]);
+    b.onclick=()=>{cur[sec]=i;try{localStorage.setItem("a2set-"+sec,i)}catch(e){}show(sec)};row.appendChild(b)});
+  m.appendChild(row)}
+const resetSet=(m,sec)=>{const b=button("link",null,`Antwoorden van set ${cur[sec]+1} opnieuw beginnen`);
+  b.onclick=()=>{const s=store.get();delete s[skey(sec,cur[sec])];store.set(s);
+    const a=answers.get();delete a[skey(sec,cur[sec])];answers.set(a);show(sec)};m.appendChild(b)};
+
+/* ================= sections ================= */
+const SECTIONS={
+ overzicht(m){
+  head(m,"Oefenexamen A2","Eigen vragen in de vorm van de DUO-oefenexamens","Kies een onderdeel. Elk onderdeel heeft evenveel sets als de officiële oefenexamens. Uw antwoorden en scores blijven op dit apparaat bewaard.");
+  const list=el("div","sections");
+  [["lezen","book","Lezen","4 sets · 25 vragen · 65 minuten"],
+   ["luisteren","ear","Luisteren","3 sets · 25 vragen · voorgelezen"],
+   ["schrijven","pen","Schrijven","3 sets · 4 opdrachten"],
+   ["spreken","mic","Spreken","3 sets · 16 vragen · 35 minuten"],
+   ["knm","hall","KNM","2 sets · 40 vragen · 8 thema's"]].forEach(([k,i,t,meta])=>{
+    const sc=TOTAL[k]?SETS[k].map((_,j)=>count(k,j)).join(" · "):"";
+    const r=el("button","srow",`${ic(i)}<span>${t}<small>${meta}</small>${sc?`<small class="sc">${sc}</small>`:""}</span><span class="s">${ic("chev")}</span>`);
+    r.onclick=()=>show(k);list.appendChild(r)});
+  m.appendChild(list);
+  const f=el("div","foot");
+  f.appendChild(el("a","link",`Officiële oefenexamens van DUO ${ic("out")}`));f.lastChild.href=OFFICIAL;f.lastChild.target="_blank";f.lastChild.rel="noopener";
+  const c=el("button","link","Alle scores wissen");c.onclick=()=>{if(confirm("Alle scores wissen?")){try{localStorage.removeItem("a2score");localStorage.removeItem("a2ans")}catch(e){}show("overzicht")}};f.appendChild(c);
+  m.appendChild(f)},
+
+ lezen(m){head(m,"Lezen","25 vragen · 65 minuten","Lees eerst de vraag. Lees daarna de tekst.","lezen");setPicker(m,"lezen");
+  const k=skey("lezen",cur.lezen);let n=0;
+  SETS.lezen[cur.lezen].forEach((r,ri)=>{const it=el("section","item");
+   it.innerHTML=`<p class="tag">Tekst ${ri+1}</p><p class="ctx">${esc(r.ctx)}</p>
+   <div class="doc">${r.title?`<span class="t">${esc(r.title)}</span>`:""}${esc(r.text)}</div>`;
+   r.qs.forEach((q,qi)=>it.appendChild(mcq(k,ri+"-"+qi,q,++n)));m.appendChild(it)});
+  resetSet(m,"lezen")},
+
+ luisteren(m){head(m,"Luisteren","25 vragen · 45 minuten","Lees eerst de vragen en luister dan. U mag twee keer luisteren. De tekst verschijnt als u alle vragen van een fragment hebt beantwoord.","luisteren");
+  setPicker(m,"luisteren");voiceBar(m);
+  const k=skey("luisteren",cur.luisteren);let n=0;
+  SETS.luisteren[cur.luisteren].forEach((l,i)=>{const it=el("section","item");
+   it.innerHTML=`<p class="tag">Fragment ${i+1}</p><p class="ctx">${esc(l.ctx)}</p>`;
+   let plays=0;const cnt=el("span","count");
+   const p=button("btn primary","play","Luister"),sl=button("btn","slow","Langzaam"),st=button("btn icon","stop","");
+   p.onclick=()=>{plays++;cnt.textContent=`${plays}× geluisterd`;speak(l.lines)};
+   sl.onclick=()=>speak(l.lines,0.7);st.onclick=hush;st.setAttribute("aria-label","Stop voorlezen");
+   const c=el("div","controls play");c.append(p,sl,st,cnt);it.appendChild(c);
+   const tr=el("div","doc script",l.lines.map(([s,t])=>`<b>${s[0]==="m"?"Man":"Vrouw"}</b>  ${esc(t)}`).join("\n"));tr.hidden=true;
+   let done=0;l.qs.forEach((q,qi)=>it.appendChild(mcq(k,i+"-"+qi,q,++n,()=>{if(++done===l.qs.length)tr.hidden=false})));
+   it.appendChild(tr);m.appendChild(it)});
+  resetSet(m,"luisteren")},
+
+ schrijven(m){head(m,"Schrijven","4 opdrachten · 40 minuten","Uw tekst wordt op dit apparaat bewaard. Vergelijk daarna met het voorbeeld.","schrijven");
+  setPicker(m,"schrijven");const si=cur.schrijven;
+  SETS.schrijven[si].forEach((w,i)=>{const it=el("section","item"),key=`a2w${si}-${i}`;
+    it.innerHTML=`<p class="tag">Opdracht ${pad(i+1)}</p><div class="doc">${esc(w.task)}</div>`;
+    let saved={};try{saved=JSON.parse(localStorage.getItem(key)||"{}")}catch(e){}
+    const save=()=>{try{localStorage.setItem(key,JSON.stringify(saved))}catch(e){}};
+    if(w.type==="form"){w.fields.forEach((f,fi)=>{const id=`${key}-${fi}`;it.appendChild(el("label","f",esc(f)));it.lastChild.htmlFor=id;
+        const inp=el("input");inp.type="text";inp.id=id;inp.value=saved[fi]||"";inp.autocomplete="off";
+        inp.oninput=()=>{saved[fi]=inp.value;save()};it.appendChild(inp)})}
+    else{it.appendChild(el("ul","tips",w.tips.map(t=>`<li>${esc(t)}</li>`).join("")));
+      const ta=el("textarea");ta.setAttribute("aria-label","Uw antwoord");ta.placeholder="Schrijf hier";ta.value=saved.t||"";const wc=el("p","wc");
+      const upd=()=>{const k=ta.value.trim().split(/\s+/).filter(Boolean).length;wc.textContent=`${k} ${k===1?"woord":"woorden"}`;saved.t=ta.value;save()};
+      ta.oninput=upd;upd();it.append(ta,wc)}
+    const md=el("div","model",`<div class="doc">${esc(w.model)}</div>`),b=button("link","eye","Toon voorbeeld");
+    b.onclick=()=>{const on=md.classList.toggle("on");b.lastChild.textContent=on?"Verberg voorbeeld":"Toon voorbeeld"};
+    it.append(b,md);m.appendChild(it)})},
+
+ spreken(m){head(m,"Spreken","16 vragen in 4 onderdelen · 35 minuten","Luister naar de vraag, neem uw antwoord op (ongeveer 30 seconden) en luister terug. Vergelijk daarna met het voorbeeld.","spreken");
+  setPicker(m,"spreken");voiceBar(m);
+  let n=0;SETS.spreken[cur.spreken].forEach(p=>{m.appendChild(el("h3","part",esc(p.part.replace(/^Onderdeel (\d) – /,"$1 · "))));
+   m.appendChild(el("p","hint",esc(p.info)));m.lastChild.style.marginBottom="24px";
+   p.items.forEach(s=>{const it=el("section","item");n++;
+    const frames=s.scene?`<div class="frames"><div class="frame"><span class="n">${ic("film")}Filmpje</span>${esc(s.scene)}</div></div>`
+      :`<div class="frames">${s.pics.map(([,cap],k)=>`<div class="frame"><span class="n">${ic("img")}${s.pics.length>1?k+1:"Plaatje"}</span>${esc(cap)}</div>`).join("")}</div>`;
+    it.innerHTML=`<p class="tag">Vraag ${pad(n)}</p>${frames}<p class="ctx">${esc(s.q)}</p>`;
+    const hear=button("btn","vol","Vraag"),rb=button("btn primary","mic","Opnemen"),aud=el("div");
+    hear.onclick=()=>say((s.scene?s.scene+" ":"")+s.q);
+    const md=el("div","model",`<div class="doc">${esc(s.model)}</div>`),mb=button("link","eye","Toon voorbeeld");
+    mb.onclick=()=>{const on=md.classList.toggle("on");mb.lastChild.textContent=on?"Verberg voorbeeld":"Toon voorbeeld";if(on)say(s.model)};
+    let mr=null,timer=null;
+    rb.onclick=async()=>{
+      if(mr&&mr.state==="recording"){mr.stop();return}
+      try{const st=await navigator.mediaDevices.getUserMedia({audio:true});const ch=[];mr=new MediaRecorder(st);
+        mr.ondataavailable=e=>ch.push(e.data);
+        mr.onstop=()=>{st.getTracks().forEach(x=>x.stop());clearInterval(timer);rb.className="btn primary";rb.innerHTML=`${ic("mic")}<span>Opnieuw opnemen</span>`;
+          aud.innerHTML=`<audio controls src="${URL.createObjectURL(new Blob(ch,{type:mr.mimeType}))}"></audio>`};
+        hush();mr.start();let sec=0;rb.className="btn danger";
+        const draw=()=>{rb.innerHTML=`${ic("stop")}<span>Stop · ${sec} s</span>`};draw();
+        timer=setInterval(()=>{sec++;draw();if(sec>=60)mr.stop()},1000);
+      }catch(e){alert("Geen toegang tot de microfoon. Sta de microfoon toe in uw browser.")}};
+    const c=el("div","controls");c.append(rb,hear);it.append(c,aud,mb,md);m.appendChild(it)})})},
+
+ knm(m){head(m,"KNM","40 vragen in 8 thema's · 45 minuten","Kennis van de Nederlandse Maatschappij.","knm");setPicker(m,"knm");
+  const k=skey("knm",cur.knm);let n=0;
+  SETS.knm[cur.knm].forEach((t,ti)=>{const it=el("section","item");it.appendChild(el("h3",null,esc(t.theme)));
+   t.qs.forEach((q,qi)=>it.appendChild(mcq(k,ti+"-"+qi,q,++n)));m.appendChild(it)});
+  resetSet(m,"knm")}
+};
+const TABS=[["overzicht","list","Overzicht"],["lezen","book","Lezen"],["luisteren","ear","Luisteren"],["schrijven","pen","Schrijven"],["spreken","mic","Spreken"],["knm","hall","KNM"]];
+
+function show(k){hush();clearInterval(tInt);$("#timer").style.display="none";
+  const m=$("#main");m.innerHTML="";SECTIONS[k](m);
+  document.querySelectorAll("nav button").forEach(b=>b.dataset.k===k?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
+  history.replaceState(null,"","#"+k);scrollTo(0,0)}
+TABS.forEach(([k,i,t])=>{const b=button(null,i,t);b.dataset.k=k;b.onclick=()=>show(k);$("#nav").appendChild(b)});
+$("#back").hidden=!document.documentElement.dataset.app; // set by scripts/build.py for the copy inside the Delftse app
+show(SECTIONS[location.hash.slice(1)]?location.hash.slice(1):"overzicht");
+</script>
+</body>
+</html>
