@@ -1,6 +1,6 @@
 // Offline cache for the Delftse app. scripts/build.py fills in VERSION and FILES in the published copy;
 // this source copy only runs on localhost, where it always asks the network first.
-const VERSION = "delftse-d14b661936a9";
+const VERSION = "delftse-e2a071c3c4af";
 const FILES = ["./cards.html", "./exam-data.js", "./exam.html", "./fonts/lexend-latin-400-normal.woff2", "./fonts/lexend-latin-500-normal.woff2", "./fonts/lexend-latin-600-normal.woff2", "./fonts/unbounded-latin-500-normal.woff2", "./fonts/unbounded-latin-700-normal.woff2", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./index.html", "./lessons.html", "./manifest.webmanifest"];
 const DEV = ["localhost", "127.0.0.1"].includes(self.location.hostname) && VERSION.endsWith("-dev");
 
