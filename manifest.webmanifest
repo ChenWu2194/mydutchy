@@ -17,7 +17,7 @@
   ],
   "shortcuts": [
     { "name": "Herhalen", "url": "./cards.html#herhalen", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
-    { "name": "Spelen", "url": "./cards.html#spelen", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Zinnen", "url": "./cards.html#zinnen", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
     { "name": "Examen", "url": "./cards.html#examen", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
   ]
 }
