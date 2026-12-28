@@ -215,10 +215,12 @@ const button=(cls,icon,label)=>el("button",cls,(icon?ic(icon):"")+(label?`<span>
 let voices=[];
 const MALE=/maarten|xander|frank|arnaud|colin|willem|\bmale\b/i;
 function rank(v){return (/^nl[-_]NL/i.test(v.lang)?0:10)+(/natural|online|neural/i.test(v.name)?0:/google/i.test(v.name)?1:3)}
-function loadVoices(){voices=speechSynthesis.getVoices().filter(v=>/^nl([-_]|$)/i.test(v.lang)).sort((a,b)=>rank(a)-rank(b));
+// without internet only voices stored on the device can speak
+const usable = list => { const own = navigator.onLine === false ? list.filter(v => v.localService) : []; return own.length ? own : list; };
+function loadVoices(){voices=usable(speechSynthesis.getVoices().filter(v=>/^nl([-_]|$)/i.test(v.lang))).sort((a,b)=>rank(a)-rank(b));
   if(voices.some(v=>/^nl[-_]NL/i.test(v.lang)))voices=voices.filter(v=>/^nl[-_]NL/i.test(v.lang)); // Flemish only when there is nothing else
   document.querySelectorAll(".voice").forEach(fillVoiceBar)}
-if("speechSynthesis" in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+if("speechSynthesis" in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;addEventListener("online",loadVoices);addEventListener("offline",loadVoices)}
 const pref=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 function pickVoice(sp){sp=sp[0];
   const chosen=voices.find(v=>v.name===pref("a2voice"))||voices[0];
